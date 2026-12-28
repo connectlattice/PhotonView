@@ -1,0 +1,263 @@
+% SPDX-License-Identifier: GPL-3.0-only
+% PhotonView user manual. Build it with:  python manual/make_manual.py   (needs XeLaTeX; it also makes the pictures)
+\documentclass[11pt,a4paper]{article}
+\input{img/version}\input{img/marks}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}\setsansfont{Latin Modern Sans}\setmonofont{Latin Modern Mono}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{graphicx,float,xcolor,tikz,booktabs,tabularx,enumitem,microtype,parskip,caption,fancyhdr,needspace}
+\definecolor{photon}{HTML}{1B7F45}\definecolor{mark}{HTML}{C2185B}\definecolor{url}{HTML}{174F9C}
+\usepackage[colorlinks,linkcolor=photon,citecolor=photon,urlcolor=url,pdftitle={PhotonView \ver\ User Manual},pdfauthor={Shahbaz Afzal},pdfsubject={Analysis of optical spectra}]{hyperref}
+\newcommand{\ui}[1]{{\sffamily\bfseries #1}}                      % buttons, menus and fields
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\code}[1]{{\ttfamily #1}}
+\newcommand{\shot}[3]{\begin{figure}[H]\centering{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}\fcolorbox{black!25}{white}{\includegraphics[width=#1\linewidth]{img/#2.png}}}\caption{#3}\end{figure}}
+\newenvironment{tab}[1]{\par\addvspace{4pt}\noindent\small\renewcommand{\arraystretch}{1.22}\tabularx{\linewidth}{#1}\toprule}{\bottomrule\endtabularx\par\addvspace{6pt}}
+\newsavebox{\hintbox}
+\newenvironment{hint}{\par\addvspace{4pt}\begin{lrbox}{\hintbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}}{\end{minipage}\end{lrbox}\noindent\fcolorbox{photon}{photon!6}{\usebox{\hintbox}}\par\addvspace{6pt}}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\graphicspath{{./}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape PhotonView \ver\ User Manual}\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}\setlength{\headheight}{14pt}
+\usepackage{etoolbox}\makeatletter\patchcmd{\l@section}{1.0em}{0.55em}{}{}\makeatother
+\setcounter{tocdepth}{2}\newcommand{\tight}{\setlength{\parskip}{0pt}}\emergencystretch=2em
+\begin{document}
+\begin{titlepage}\centering
+\vspace*{32mm}
+\includegraphics[width=34mm]{../assets/photonview_logo.png}\par\vspace{14mm}
+{\Huge\bfseries PhotonView\par}\vspace{5mm}
+{\LARGE User Manual\par}\vspace{4mm}
+{\Large Version \ver\par}\vspace{14mm}
+{\large From spectrum to finished figure: UV--Vis, DRS, band gaps,\\photoluminescence, Raman and FTIR\par}
+\vfill
+{\large\bfseries Shahbaz Afzal\par}\vspace{2mm}
+PhD student in Professor Changjian LI's group\\
+Department of Materials Science and Engineering\\
+Southern University of Science and Technology (SUSTech), Shenzhen, China\par\vspace{4mm}
+\href{https://connectlattice.net}{connectlattice.net}\quad\textbullet\quad\href{mailto:shahbazafzal2216@gmail.com}{shahbazafzal2216@gmail.com}\par\vspace{4mm}
+\when\par\vspace{12mm}
+\end{titlepage}
+\setcounter{page}{2}
+{\small\tight\tableofcontents}
+\vspace{4mm}
+\noindent All pictures show made-up curves, not measured data. The program itself contains no data. Words in \ui{bold sans serif} are buttons, menus and fields in the program.
+\clearpage
+\section{Install PhotonView}\label{install}
+You need 64-bit Windows 10 or 11. Python and an administrator password are not needed.
+\begin{enumerate}
+  \item Open \href{https://github.com/connectlattice/PhotonView/releases}{github.com/connectlattice/PhotonView/releases}.
+  \item Under \textbf{Assets}, download the file that ends in \code{\_Setup.exe}.
+  \item Start it and follow the steps. The icon has the version in its name, such as \emph{PhotonView \ver}.
+\end{enumerate}
+\begin{hint}
+\textbf{Windows shows a blue warning?} The program is not signed, so Windows does not know it. Download it only from the page above, then choose \ui{More info} and \ui{Run anyway}.
+\end{hint}
+\textbf{No permission to install?} Download the file that ends in \code{\_Portable.exe} and start it directly. It opens more slowly.
+
+\textbf{Update:} when a new version is on GitHub and the computer is online, PhotonView tells you after the start. Run the new Setup file; it replaces the old version. PhotonView asks GitHub once a day for the newest version number and sends nothing about you or your data. You can switch this off in \ui{Help $\rightarrow$ Check for updates at the start}.
+
+\textbf{Remove:} Windows \ui{Settings $\rightarrow$ Apps $\rightarrow$ Installed apps $\rightarrow$ PhotonView $\rightarrow$ Uninstall}. Your measurement files are not touched.
+
+\needspace{8\baselineskip}
+\section{First steps}\label{first}
+\begin{enumerate}
+  \item Start PhotonView and drop your files on the window, or click \ui{Open files\ldots{}}
+  \item Look at the column \ui{Type}. If it is orange, PhotonView had to guess. Right-click the row to change it.
+  \item Click a row to see its plot. For UV--Vis and DRS files you see the band gaps at once.
+  \item Check that the dashed line follows the straight part of the curve. If not, drag over the straight part with the mouse.
+  \item Click \ui{Export\ldots{}} to save figures and data, or \ui{Open in Origin} to draw the plot in Origin.
+\end{enumerate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+  \node[anchor=north west,inner sep=0,draw=black!25] (m) {\includegraphics[width=0.97\linewidth]{img/main.png}};
+  \begin{scope}[shift={(m.north west)},x={(m.north east)},y={(m.south west)}]
+    \foreach \n/\x/\y in \marks
+      \node[circle,fill=mark,text=white,font=\sffamily\bfseries\scriptsize,inner sep=1.6pt,minimum size=4.6mm] at (\x,\y) {\n};
+  \end{scope}
+\end{tikzpicture}
+\caption{The main window. The numbers are explained in the table below.}
+\end{figure}
+\begin{tab}{@{}>{\raggedright\arraybackslash}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \textbf{No.} & \textbf{Part} & \textbf{What it does} \\ \midrule
+  1 & Tick box & Only ticked rows are compared and exported. Click the name to select a row. \\
+  2 & File list & Color, type, thickness and range of every spectrum. Double-click the thickness to type it. \\
+  3 & Film thickness & Optional, see Section~\ref{thick}. \\
+  4 & Tauc fit & Fit range and baseline. For PL, Raman and FTIR this box is called \ui{Peaks}. \\
+  5 & Tabs & \ui{Scan} shows the selected row; the next tabs compare all ticked rows of one type; \ui{All} shows every file. \\
+  6 & Plot settings & What the axes show, the scale, and what is drawn. \\
+  7 & Notes & What you should know about the selected file. \\
+  8 & Results & Gaps or peaks. \ui{Copy table} copies them for Origin or Excel. \\
+  9 & Origin and Export & Draw the plot in Origin, or save figures and data. \\
+\end{tab}
+
+\needspace{8\baselineskip}
+\section{Files you can open}\label{files}
+PhotonView reads text files (\code{.txt}, \code{.csv}, \code{.asc}, \code{.dat} and others) and Excel files (\code{.xlsx}, \code{.xls}). A file can hold one spectrum or many: two columns, one wavelength column with many samples, or pairs of columns. Decimal commas are fine.
+\begin{tab}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \textbf{Type} & \textbf{First column} & \textbf{Second column} \\ \midrule
+  A & wavelength (nm, µm), energy (eV) or wavenumber (cm$^{-1}$) & absorbance \\
+  T & the same & transmittance, in \% or from 0 to 1 \\
+  R & the same & diffuse reflectance (DRS), in \% or from 0 to 1 \\
+  F(R) & the same & Kubelka--Munk function, if the spectrometer already saved it \\
+  PL & wavelength or energy & photoluminescence intensity \\
+  Raman & Raman shift (cm$^{-1}$) & intensity \\
+  FTIR & wavenumber (cm$^{-1}$) & transmittance or absorbance \\
+\end{tab}
+Known layouts: PerkinElmer \code{.asc}, Shimadzu, Agilent Cary, JASCO and Ocean Insight for UV--Vis; Horiba, Renishaw and B\&W Tek for Raman; Bruker \code{.dpt} for FTIR.
+\begin{hint}
+\textbf{Files without a header:} write the type into the file name, for example \code{film\_PL.txt}, \code{film\_Raman.txt}, \code{film\_FTIR.txt} or \code{film\_DRS.txt}. Then PhotonView does not have to guess.
+\end{hint}
+\textbf{Binary files} of the spectrometer (\code{.spc}, \code{.dsw}, \code{.spd}, \code{.wdf}, \code{.spa} and others) cannot be read. Save them as text in the program of the spectrometer first.
+
+\needspace{8\baselineskip}
+\section{Band gap from a Tauc plot}\label{tauc}
+A Tauc plot \cite{tauc} turns the absorption edge into a straight line. Where this line meets zero, you read the band gap.
+\shot{1}{scan}{Absorbance, direct and indirect Tauc plot of one spectrum. The dashed line is the fit, the dot is the gap.}
+\subsection{Direct or indirect?}\label{which}
+Every edge gives a number in both plots, but only one belongs to your material. PhotonView cannot know which one, and a high $R^2$ does not prove it. Look it up for your material, and report only that gap.
+\subsection{Fit range}
+\begin{itemize}
+  \item \textbf{Automatic:} PhotonView takes the longest straight part of the steepest edge.
+  \item \textbf{By hand:} drag over the straight part of the curve in the tab \ui{Scan}, or type the range under \ui{Tauc fit}. The table then shows \emph{(set)}.
+  \item \ui{Automatic range} goes back. \ui{Same range for all} uses this range for every file.
+\end{itemize}
+\begin{hint}
+\textbf{The line sits on the wrong edge?} The substrate has an edge too. Glass, for example, can be steeper than your film. Drag over the edge of your film.
+\end{hint}
+\subsection{Baseline}
+Films often scatter or reflect light, so the curve does not start at zero. This makes the gap look too small.
+\begin{tab}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \textbf{Baseline} & \textbf{When to use it} \\ \midrule
+  None & The curve is close to zero below the edge. \\
+  Constant & There is an offset. The lowest absorbance just below the edge is subtracted first. Good for comparing a series of films. \\
+  Line & There is a sloping background, often in the indirect plot of powders. The gap is read where the fit and a line through the flat part cross \cite{makula}. \\
+\end{tab}
+Use the same baseline for all samples that you compare, and say in your paper which one you used.
+\subsection{Film thickness}\label{thick}
+The thickness is optional. With it, PhotonView calculates the absorption coefficient $\alpha$ in cm$^{-1}$ and plots $(\alpha h\nu)^n$. Without it, it plots $(Ah\nu)^n$. \textbf{The gap is the same}, because the thickness only changes the height of the curve. Type it on the left in nm and click \ui{Apply to selected} or \ui{Apply to all}. It is not used for reflectance.
+\subsection{Compare samples}
+The tab \ui{Tauc plot} shows all ticked spectra together. \ui{Normalize} gives all fitted lines the same height, so that the edges are easy to compare. \ui{Gap values} writes the gaps into the legend.
+\shot{0.95}{compare}{Tauc plots of three made-up films with a thickness of 200 nm.}
+
+\needspace{8\baselineskip}
+\section{DRS and the Kubelka--Munk function}\label{drs}
+Powders and rough samples are measured in diffuse reflectance. Open the reflectance as it was measured. PhotonView calculates the Kubelka--Munk function $F(R)$ \cite{kubelka} and uses it in the Tauc plots in place of $\alpha$.
+\begin{itemize}
+  \item To see $F(R)$ itself, choose \ui{Kubelka--Munk F(R)} above the plot.
+  \item $R$ must be measured against a white standard, such as BaSO$_4$ or PTFE.
+  \item $F(R)$ is not made for smooth, mirror-like films. For a film on a transparent substrate, measure transmittance.
+\end{itemize}
+\shot{1}{drs}{Reflectance of a made-up powder: Kubelka--Munk function and Tauc plots.}
+
+\needspace{8\baselineskip}
+\section{Photoluminescence, Raman and FTIR}\label{peaks}
+These spectra have peaks instead of an edge. PhotonView finds them and lists position, intensity and width (FWHM) in the table.
+\begin{itemize}
+  \item \ui{Smallest peak} on the left sets how small a peak may be, in percent of the highest one.
+  \item \ui{Peak labels} writes the positions into the plot.
+  \item \ui{Normalize} and \ui{Offset} put several spectra above each other.
+  \item Overlapping peaks are not separated, and the background is not subtracted.
+\end{itemize}
+\subsection{Photoluminescence}
+Choose \ui{against wavelength} or \ui{against energy}. The table gives both nm and eV.
+\shot{0.95}{pl}{The tab PL with two made-up spectra.}
+\subsection{Raman}
+The first column must be the Raman shift. If you only have wavelengths, \ui{Tools $\rightarrow$ Calculator} converts single values for your laser. The peak of silicon at about 520~cm$^{-1}$ is a good check of the spectrometer.
+\shot{0.95}{raman}{The tab Raman: normalized, with an offset between the curves.}
+\subsection{FTIR}
+The axis runs from high to low wavenumbers. The list above the plot switches between the data as measured, absorbance and transmittance. In transmittance the bands point down, and strong bands look wider than in absorbance. So compare widths only between spectra of the same kind.
+\shot{0.95}{ftir}{One made-up FTIR spectrum with its band positions.}
+
+\needspace{8\baselineskip}
+\section{Axes, colors and smoothing}\label{look}
+\begin{itemize}
+  \item \ui{Axes\ldots{}} sets title, range, increment and ticks. In a title, \code{H\_\{2\}O} gives a small low 2, and \code{cm\^{}\{-1\}} a small high $-1$.
+  \item \ui{Colors} above a comparison chooses the palette. \ui{Nature (NPG)} has ten colors in the style of Nature journals. Click a color in the file list to change one curve.
+  \item \ui{Legend text\ldots{}} in the right-click menu of the list changes the name in the legend.
+  \item \ui{Smoothing\ldots{}} offers a moving average, Savitzky--Golay \cite{savitzky} and Gauss. Only the drawn curve changes, unless you tick \ui{Calculate gaps and peaks with the smoothed data too}. Your files are never changed.
+\end{itemize}
+
+\needspace{8\baselineskip}
+\section{Export and Origin}\label{export}
+\shot{0.88}{export}{The Export window. The preview shows the figure as it will be saved.}
+Figures are 80~$\times$~60~mm with 600~dpi as TIFF, unless you change it. JPG, PNG, PDF, SVG and PowerPoint are possible too. Only ticked rows are saved.
+
+\code{Origin\_data.xlsx} has the spectra, $F(R)$, the Tauc plots and the fitted lines, with name, unit and legend text in the first three rows.
+\subsection{Open in Origin}
+With Origin or OriginPro 2021 or later on the same PC, \ui{Open in Origin} draws the visible plot there. Origin starts by itself if it is closed, which can take half a minute. You get a new graph and a workbook with all numbers. Curves, colors, legend, axis titles and ranges are taken over, and everything can be changed in Origin.
+
+If a graph looks wrong, open \ui{Help $\rightarrow$ Details of the last plot in Origin\ldots{}} and send this text to the author.
+
+\needspace{8\baselineskip}
+\section{How the values are calculated}\label{calc}
+\textbf{Energy} of light with the wavelength $\lambda$:
+\begin{equation} h\nu = \frac{1239.842~\text{eV\,nm}}{\lambda} \end{equation}
+\textbf{Absorbance} from the transmittance $T$ (0 to 1), and \textbf{absorption coefficient} of a film with the thickness $d$:
+\begin{equation} A = \log_{10}\frac{1}{T}, \qquad \alpha = \frac{\ln(10)\,A}{d} \end{equation}
+Reflected and scattered light counts as absorbed here. This is why many films show a background below the edge.
+
+\textbf{Kubelka--Munk function} of the diffuse reflectance $R$ (0 to 1) \cite{kubelka}:
+\begin{equation} F(R) = \frac{(1-R)^2}{2R} \end{equation}
+\textbf{Tauc plot} for allowed transitions \cite{tauc,makula}. $F(R)$ or $A$ takes the place of $\alpha$ if $\alpha$ is not known:
+\begin{equation} (\alpha h\nu)^{n} = B\,(h\nu - E_{\mathrm{g}}), \qquad n = 2~\text{(direct)}, \quad n = \tfrac{1}{2}~\text{(indirect)} \end{equation}
+The straight line $y = m\,h\nu + c$ is fitted with least squares. The gap is where it meets zero, or where it meets the baseline $y = m_0\,h\nu + c_0$:
+\begin{equation} E_{\mathrm{g}} = -\frac{c}{m} \qquad\text{or}\qquad E_{\mathrm{g}} = \frac{c_0 - c}{m - m_0} \end{equation}
+\textbf{Automatic fit range:} the edge is searched between 5\,\% and 97\,\% of its height. For every possible range, the slope minus three times its uncertainty is calculated, so that noise does not look like a steep edge. Of all ranges that reach 90\,\% of the best one, the longest is used.
+
+\textbf{The value after $\pm$} is the uncertainty of the line, or how much the gap moves when the range gets one fifth shorter, whichever is larger. The method itself is less exact: the choice of range and baseline often changes the gap by 0.05~eV or more. The limits of Tauc plots are discussed in \cite{dolgonos,klein}.
+
+\textbf{Peaks} must be higher than six times the noise and higher than \ui{Smallest peak}. The position is the top of a parabola through the highest points. The FWHM is the width at half of the height above the surroundings.
+
+\textbf{PL against energy:} the intensity stays as measured. For exact line shapes on an energy axis, it should be multiplied by $\lambda^2/hc$ \cite{mooney}; this moves broad peaks a little.
+
+\needspace{8\baselineskip}
+\section{Problems and solutions}\label{help}
+\begin{tab}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \textbf{What you see} & \textbf{What to do} \\ \midrule
+  The type is wrong & Right-click the row and choose \ui{Type}. \\
+  \emph{No spectrum was found} & Compare the columns with Section~\ref{files}. Save binary files as text first. \\
+  \emph{No clear absorption edge was found} & If you see an edge, drag over it in the Tauc plot. \\
+  \emph{The edge goes on to the end of the data} & Measure further into the UV if you can. The real gap can be larger. \\
+  \emph{There is another edge near \ldots{}} & Check which edge belongs to your film, and drag over it. \\
+  \emph{The absorption below the edge is high} & Choose the baseline \ui{Constant} or \ui{Line}. \\
+  \emph{The absorbance goes above 3} & Too little light reaches the detector. Use a thinner film, or a fit range below that. \\
+  No absorption coefficient & Enter the film thickness. It is not defined for reflectance. \\
+  Too many or too few peaks & Change \ui{Smallest peak}. \\
+  Origin is not found & Start Origin once with a right-click and \ui{Run as administrator}, close it and try again. It has to be Origin 2021 or later. \\
+\end{tab}
+\subsection{Report a problem}
+Choose \ui{Help $\rightarrow$ Report a problem}, or write to \href{mailto:shahbazafzal2216@gmail.com}{shahbazafzal2216@gmail.com}. Please name the version and the steps you took. If you may share it, add a file that shows the problem.
+
+\needspace{8\baselineskip}
+\section{Keyboard shortcuts}\label{keys}
+\begin{tab}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \textbf{Keys} & \textbf{Action} \\ \midrule
+  Ctrl+O, Ctrl+Shift+O & Open files, open a folder \\
+  Ctrl+S & Export \\
+  Ctrl+Shift+G & Open the visible plot in Origin \\
+  Ctrl+1 to Ctrl+7 & Scan, Absorbance, Tauc plot, PL, Raman, FTIR, All \\
+  Ctrl+B & Automatic fit range \\
+  Ctrl+M & Smoothing \\
+  Ctrl+Shift+A, Ctrl+0 & Axes, reset zoom \\
+  Ctrl+Shift+C, Ctrl+Shift+P & Copy the results table, copy the plot as a picture \\
+  Ctrl+K & Calculator: wavelength and energy, absorbance and transmittance, Raman shift \\
+  Ctrl+I & File header: everything the spectrometer wrote in the file \\
+  Delete & Remove the selected rows from the list. The files stay on the disk. \\
+\end{tab}
+\subsection{License}
+PhotonView is free software under the GNU General Public License, version 3. It comes with no warranty. Check important results independently before you publish them. It is independent software, not a product of any maker of spectrometers.
+
+\phantomsection\addcontentsline{toc}{section}{Bibliography}
+\renewcommand{\refname}{Bibliography}
+\begin{thebibliography}{9}
+\bibitem{tauc} J. Tauc, R. Grigorovici, A. Vancu, Optical properties and electronic structure of amorphous germanium, \emph{Phys. Status Solidi B} \textbf{15}, 627 (1966). \doi{10.1002/pssb.19660150224}
+\bibitem{makula} P. Maku\l{}a, M. Pacia, W. Macyk, How to correctly determine the band gap energy of modified semiconductor photocatalysts based on UV--Vis spectra, \emph{J. Phys. Chem. Lett.} \textbf{9}, 6814 (2018). \doi{10.1021/acs.jpclett.8b02892}
+\bibitem{kubelka} P. Kubelka, F. Munk, Ein Beitrag zur Optik der Farbanstriche, \emph{Z. Tech. Phys.} \textbf{12}, 593 (1931).
+\bibitem{savitzky} A. Savitzky, M. J. E. Golay, Smoothing and differentiation of data by simplified least squares procedures, \emph{Anal. Chem.} \textbf{36}, 1627 (1964). \doi{10.1021/ac60214a047}
+\bibitem{dolgonos} A. Dolgonos, T. O. Mason, K. R. Poeppelmeier, Direct optical band gap measurement in polycrystalline semiconductors: A critical look at the Tauc method, \emph{J. Solid State Chem.} (2016). \doi{10.1016/j.jssc.2016.05.010}
+\bibitem{klein} J. Klein, L. Kampermann, B. Mockenhaupt, M. Behrens, J. Strunk, G. Bacher, Limitations of the Tauc plot method, \emph{Adv. Funct. Mater.} \textbf{33}, 2304523 (2023). \doi{10.1002/adfm.202304523}
+\bibitem{mooney} J. Mooney, P. Kambhampati, Get the basics right: Jacobian conversion of wavelength and energy scales for quantitative analysis of emission spectra, \emph{J. Phys. Chem. Lett.} \textbf{4}, 3316 (2013). \doi{10.1021/jz401508t}
+\end{thebibliography}
+\end{document}
