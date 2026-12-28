@@ -2,6 +2,7 @@
 <h1 align="center">PhotonView</h1>
 <p align="center"><b>From optical spectrum to finished figure.</b><br>
 UV-Vis, DRS, photoluminescence, Raman and FTIR, with direct and indirect band gaps.</p>
+<p align="center"><a href="https://github.com/connectlattice/PhotonView/releases">Download</a> · <a href="PhotonView_Manual.pdf">User manual (PDF)</a> · <a href="GUIDE.md">User guide</a> · <a href="https://connectlattice.net/">Website</a> · <a href="https://github.com/connectlattice/PhotonView/issues">Report a problem</a></p>
 
 ![Direct and indirect Tauc plots in PhotonView](assets/tauc.png)
 
