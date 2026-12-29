@@ -15,8 +15,9 @@ UV-Vis, DRS, photoluminescence, Raman and FTIR, with direct and indirect band ga
 - **Film thickness** (optional): absorption coefficient α in cm⁻¹
 - **Baseline** correction for films that scatter or have a background, Kubelka–Munk for reflectance
 - **PL, Raman, FTIR:** peak positions, intensities and FWHM
-- **Compare** many samples with normalization, offset, color palettes and exact axis ranges
-- **Open in Origin:** the visible plot as an editable graph with its data, in Origin 2021 or later
+- **Compare** many samples with normalization and offset
+- **Set every graph as you like:** line, scatter or line + symbol with the symbols of Origin, 23 color palettes, among them Nature (NPG), and exact axis ranges, all in one window
+- **Open in Origin:** the visible plot as an editable graph in Origin 2021 or later, always in the same format (80 × 60 mm, Arial 18 and 12 pt), with its data in a workbook
 - **Export** figures as TIFF, JPG or PNG up to 1000 dpi, PDF, SVG or PowerPoint, and clean data for Origin
 
 All pictures show made-up curves, not measurements. The program contains no data.

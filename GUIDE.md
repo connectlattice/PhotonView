@@ -25,7 +25,7 @@ Use the same baseline and, if possible, a similar fit range for all samples that
 
 ## Open in Origin
 
-**Open in Origin** draws the visible plot in Origin 2021 or later on the same computer: a graph that you can edit, and a workbook with all numbers. Origin starts by itself if it is closed. If a graph looks wrong, see *Help → Details of the last plot in Origin…*
+**Open in Origin** draws the visible plot in Origin 2021 or later on the same computer: a graph that you can edit, and a workbook with all numbers. Origin starts by itself if it is closed. Every graph has the same format: the frame of the axes is 80 × 60 mm, the axis titles have 18 pt and the numbers 12 pt. If a graph looks wrong, see *Help → Details of the last plot in Origin…*
 
 ## DRS and the Kubelka–Munk function
 
@@ -53,7 +53,7 @@ Every edge gives a number in both plots. PhotonView cannot tell which transition
 - **y axis of the absorbance plot:** absorbance, Kubelka–Munk function (needs reflectance), absorption coefficient (needs the thickness), or the data as measured. **x axis:** wavelength or energy. **Scale:** linear or log.
 - **Normalize** divides absorbance curves by their highest value. In the Tauc plot it gives all straight lines the same height.
 - **Gap values** writes the gap into the plot or the legend.
-- **Axes…** sets title, range, increment and ticks. In a title, `H_{2}O` gives a subscript and `cm^{-1}` a superscript.
+- **Graph properties** (the icon behind the magnifier, or Ctrl+G) has three tabs. *Lines and symbols:* line, scatter or line + symbol, for all curves or for one file. *Colors:* palette, or the colors of a single plot. *Axes:* title, range, increment and ticks. In a title, `H_{2}O` gives a subscript and `cm^{-1}` a superscript.
 - **Smoothing** changes only the drawn curve, unless you tick *Calculate gaps and peaks with the smoothed data too*.
 
 ## Files

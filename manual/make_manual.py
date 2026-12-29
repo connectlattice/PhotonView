@@ -63,7 +63,7 @@ def pictures():
     go()
     row = place(w.files.viewport())
     spots = [(row.x() + 11, row.y() + 72), (row.x() + 128, row.y() + 72), (place(w.thick_box).center().x(), place(w.thick_box).y() + 6), (place(w.box).center().x(), place(w.box).y() + 6),
-             (place(w.tabs).x() + 480, place(w.tabs).y() + 12), (place(w.y_axis).x() - 22, place(w.y_axis).center().y()), (place(w.note).right() - 24, place(w.note).center().y()),
+             (place(w.tabs).x() + 480, place(w.tabs).y() + 12), (place(w.plots["scan"].bar).x() + 236, place(w.plots["scan"].bar).center().y()), (place(w.note).right() - 24, place(w.note).center().y()),
              (place(w.table).x() + 420, place(w.table).bottom() - 30), (place(w.b_origin).x() - 16, place(w.b_origin).center().y())]
     if not w.note.isVisible():                                      # a file with a note shows more
         tab("scan", 3)
@@ -86,6 +86,18 @@ def pictures():
     w.palette_chosen(w.pal.currentIndex())
     tab("tauc", 0)
     shot("compare", w.tabs)
+    w.open_graph()
+    w.graph.put(plot="both", symbol="s", each=True, size=5)
+    shot("graph", w.graph)
+    w.graph.choose_symbol()
+    qt.processEvents()
+    shot("symbols", w.graph.findChild(A.SymbolPopup))
+    w.graph.findChild(A.SymbolPopup).close()
+    shot("marks", w.tabs)
+    w.graph.reset()
+    w.open_axes()
+    shot("axes", w.graph)
+    w.graph.close()
     for name, key, row in (("pl", "PL", 5), ("raman", "RAMAN", 7)):
         tab(key, row)
         shot(name, w.tabs)

@@ -86,7 +86,7 @@ You need 64-bit Windows 10 or 11. Python and an administrator password are not n
   3 & Film thickness & Optional, see Section~\ref{thick}. \\
   4 & Tauc fit & Fit range and baseline. For PL, Raman and FTIR this box is called \ui{Peaks}. \\
   5 & Tabs & \ui{Scan} shows the selected row; the next tabs compare all ticked rows of one type; \ui{All} shows every file. \\
-  6 & Plot settings & What the axes show, the scale, and what is drawn. \\
+  6 & Icons and settings & Whole plot, last view, next view, move, zoom, and \ui{Graph properties}: lines, symbols, colors and axes (Section~\ref{look}). Beside them: what the plot shows. \\
   7 & Notes & What you should know about the selected file. \\
   8 & Results & Gaps or peaks. \ui{Copy table} copies them for Origin or Excel. \\
   9 & Origin and Export & Draw the plot in Origin, or save figures and data. \\
@@ -171,10 +171,40 @@ The axis runs from high to low wavenumbers. The list above the plot switches bet
 \shot{0.95}{ftir}{One made-up FTIR spectrum with its band positions.}
 
 \needspace{8\baselineskip}
-\section{Axes, colors and smoothing}\label{look}
+\section{Graph properties}\label{look}
+Click the icon behind the magnifier, or press Ctrl+G. The icon is there in every tab. The window has three tabs. Changes show at once in the plot. They also apply to exported figures and to \ui{Open in Origin}.
+
+\subsection{Lines and symbols}\label{marks}
+\shot{0.60}{graph}{The window \ui{Graph properties}.}
 \begin{itemize}
-  \item \ui{Axes\ldots{}} sets title, range, increment and ticks. In a title, \code{H\_\{2\}O} gives a small low 2, and \code{cm\^{}\{-1\}} a small high $-1$.
-  \item \ui{Colors} above a comparison chooses the palette. \ui{Nature (NPG)} has ten colors in the style of Nature journals. Click a color in the file list to change one curve.
+  \item \textbf{Type:} \ui{Line}, \ui{Scatter} or \ui{Line + Symbol}. The window shows only the fields that belong to this type.
+  \item \textbf{Line width:} \ui{Automatic} takes the width from the Export window.
+  \item \textbf{Symbol:} click the button and choose from the table (Figure~\ref{fig:symbols}). It is the table of Origin: a row for every shape, a column for what is inside. With \ui{Another symbol for every curve}, the next curves get the next shapes.
+  \item \textbf{Size} and \textbf{Edge thickness} of the symbols are in points.
+  \item \textbf{Symbols at:} \ui{Automatic} shows all points in a scatter plot. On a line it draws only so many symbols that they do not touch. The line always goes through all points. \ui{1 of 5 points} draws a symbol at every fifth point.
+  \item \textbf{Curve:} \ui{All curves}, or the curve of one file alone. It is there when the plot shows several files.
+  \item \ui{Reset} brings the usual look back.
+\end{itemize}
+\shot{0.30}{symbols}{The table of symbols.\label{fig:symbols}}
+Absorbance, Tauc plots, PL, Raman and FTIR have their own settings. They are kept for the next start. When a tab shows absorbance and Tauc plots together, choose one under \ui{Plot}. The fit line and the point of the gap keep their own look.
+\shot{0.85}{marks}{\ui{Line + Symbol} with another symbol for every curve.}
+
+\subsection{Colors}
+\begin{itemize}
+  \item \textbf{Palette:} for the curves of a comparison. \ui{Nature (NPG)} has ten colors often used for figures in Nature journals.
+  \item \textbf{Spread} uses the whole palette, which is good for a series. \textbf{Reverse} turns the order around.
+  \item \textbf{One curve:} click its color in the file list. \ui{All colors from palette} undoes this for all files.
+  \item \textbf{Data and Fit:} the colors in the tab \ui{Scan}.
+\end{itemize}
+
+\subsection{Axes}
+Every axis has a column. Empty fields are automatic; the gray text is the present value. In a title, \code{H\_\{2\}O} gives a small low 2, and \code{cm\^{}\{-1\}} a small high $-1$. When several plots stand side by side, choose one under \ui{Plot}.
+
+After zooming with the magnifier, \ui{Use zoomed view} takes over this range. An orange dot on the icon means that an axis of this plot was changed by you.
+\shot{0.60}{axes}{The tab \ui{Axes}.}
+
+\subsection{Legend and smoothing}
+\begin{itemize}
   \item \ui{Legend text\ldots{}} in the right-click menu of the list changes the name in the legend.
   \item \ui{Smoothing\ldots{}} offers a moving average, Savitzky--Golay \cite{savitzky} and Gauss. Only the drawn curve changes, unless you tick \ui{Calculate gaps and peaks with the smoothed data too}. Your files are never changed.
 \end{itemize}
@@ -186,7 +216,9 @@ Figures are 80~$\times$~60~mm with 600~dpi as TIFF, unless you change it. JPG, P
 
 \code{Origin\_data.xlsx} has the spectra, $F(R)$, the Tauc plots and the fitted lines, with name, unit and legend text in the first three rows.
 \subsection{Open in Origin}
-With Origin or OriginPro 2021 or later on the same PC, \ui{Open in Origin} draws the visible plot there. Origin starts by itself if it is closed, which can take half a minute. You get a new graph and a workbook with all numbers. Curves, colors, legend, axis titles and ranges are taken over, and everything can be changed in Origin.
+With Origin or OriginPro 2021 or later on the same PC, \ui{Open in Origin} draws the visible plot there. Origin starts by itself if it is closed, which can take half a minute. You get a new graph and a workbook with all numbers. Curves, symbols, colors, legend, axis titles and ranges are taken over, and everything can be changed in Origin.
+
+Every graph has the same format, whatever you set in the Export window: the frame of the axes is 80~$\times$~60~mm with Fixed Factor~1, the axis titles have 18~pt and the numbers 12~pt (Arial). The page is 4.092~$\times$~3.252~inch, a little wider for long numbers and for a second y axis.
 
 If a graph looks wrong, open \ui{Help $\rightarrow$ Details of the last plot in Origin\ldots{}} and send this text to the author.
 
@@ -238,6 +270,7 @@ Choose \ui{Help $\rightarrow$ Report a problem}, or write to \href{mailto:shahba
   Ctrl+S & Export \\
   Ctrl+Shift+G & Open the visible plot in Origin \\
   Ctrl+1 to Ctrl+7 & Scan, Absorbance, Tauc plot, PL, Raman, FTIR, All \\
+  Ctrl+G & Graph properties: lines, symbols, colors and axes \\
   Ctrl+B & Automatic fit range \\
   Ctrl+M & Smoothing \\
   Ctrl+Shift+A, Ctrl+0 & Axes, reset zoom \\

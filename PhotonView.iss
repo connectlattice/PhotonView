@@ -1,7 +1,7 @@
 ; Inno Setup script for the PhotonView installer.
-; tools\build_windows.ps1 calls it like this:  ISCC.exe /DAppVersion=1.0 PhotonView.iss
+; tools\build_windows.ps1 calls it like this:  ISCC.exe /DAppVersion=1.1 PhotonView.iss
 #ifndef AppVersion
-  #error Give the version: ISCC.exe /DAppVersion=1.0 PhotonView.iss
+  #error Give the version: ISCC.exe /DAppVersion=1.1 PhotonView.iss
 #endif
 
 [Setup]
@@ -26,6 +26,8 @@ MinVersion=10.0
 WizardStyle=modern
 SetupIconFile=photonview.ico
 WizardSmallImageFile=assets\installer.bmp
+; The left side of the last page, for a screen at 100, 125, 150, 200 and 250 %. Setup takes the one with the best size, so the small letters stay sharp
+WizardImageFile=assets\installer_side_100.bmp,assets\installer_side_125.bmp,assets\installer_side_150.bmp,assets\installer_side_200.bmp,assets\installer_side_250.bmp
 UninstallDisplayIcon={app}\PhotonView.exe
 UninstallDisplayName=PhotonView
 Compression=lzma2/max

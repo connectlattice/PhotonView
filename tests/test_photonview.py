@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Run with: python -m unittest discover -s tests"""
+import io
 import os
 import sys
 import tempfile
@@ -309,6 +310,7 @@ class Origin(unittest.TestCase):
         r = self.items[0][1]
         self.assertEqual(len(left.DataPlots[0].x), len(r.direct.e))
         self.assertAlmostEqual(app.Pages[-1].props["width"] / 600 * 25.4, 80, 3)
+        self.assertEqual([left.props["x.showAxes"], left.props["y.showAxes"], right.props["y.showAxes"], right.props["x.showAxes"]], [3, 1, 2, 0])
         self.assertEqual([left.props[k] for k in ("x.from", "x.to")], [right.props[k] for k in ("x.from", "x.to")])
 
     def test_ftir_runs_from_high_to_low(self):
@@ -326,11 +328,130 @@ class Origin(unittest.TestCase):
         self.assertIn("520.5", [t.Text for t in layer.GraphObjects])
         self.assertNotIn("639.1", [t.Text for t in layer.GraphObjects])
 
+    def test_the_format_is_always_the_same(self):
+        """Frame of the axes 80 x 60 mm on a page of 4.092 x 3.252 inch (wider for long numbers), Fixed Factor 1, names 18 pt, numbers 12 pt"""
+        pp, st = self.pp, self.pp.Style(frame=True)
+        figs = [pp.part_figure(*self.items[0], st, self.views, part) for part in ("abs", "direct", "indirect", "both")]
+        figs += [pp.compare_figure(self.items[k:k + 2], st, self.views, part) for k, part in ((0, "indirect"), (5, "PL"), (7, "RAMAN"), (9, "FTIR"))]
+        for k, fig in enumerate(figs):
+            app = self.send(fig)
+            page, layers = app.Pages[-1], app.Pages[-1].Layers
+            wide = page.props["width"] / 600
+            self.assertAlmostEqual(page.props["height"] / 600, 3.252, delta=0.001)
+            if k in (0, 1):
+                self.assertAlmostEqual(wide, 4.092, delta=0.001)
+            for layer in layers:
+                self.assertEqual([round(layer.props[p], 3) for p in ("unit", "top", "width", "height", "fixed", "factor")], [4, 3.725, 80, 60, 1, 1])      # unit 4: mm
+                self.assertEqual(layer.props["y2.label.pt" if layer.right else "y.label.pt"], 12)
+                self.assertAlmostEqual(layer.props["tickL"], 4.2)                # points
+                for t in layer.GraphObjects:
+                    if t.name in ("XB", "YL", "YR") and t.Text:
+                        self.assertEqual(t.props["fsize"], 18)
+                    if t.name in ("YL", "YR"):                                  # the name beside the numbers stands on the page
+                        lo, hi = layer.props["x.from"], layer.props["x.to"]
+                        lo, hi = (hi, lo) if layer.props.get("x.reverse") else (lo, hi)
+                        at = layer.props["left"] + (t.props["x"] - lo) / (hi - lo) * 80
+                        self.assertTrue(3 < at < wide * 25.4 - 3, (k, t.name, at, wide))
+
+    def test_symbols(self):
+        pp = self.pp
+
+        def curve(**mark):
+            app = self.send(pp.part_figure(*self.items[0], pp.Style(frame=True, marks={"tauc": pp.Mark(**mark)}), self.views, "direct"))
+            plots = app.Pages[-1].Layers[0].DataPlots
+            self.assertEqual([p.kind for p in plots[1:]], [200, 201])            # the fit stays a line, the gap stays a point
+            return plots[0]
+        p = curve(plot="scatter", symbol="*", fill="left", size=8, edge=1, every=4)
+        self.assertEqual((p.kind, p.props["symbol.kind"], p.props["kf"], p.props["symbol.size"], p.props["kh"], p.props["skip"]), (201, 18, 11, 8, 25, 4))
+        p = curve(plot="both", symbol="s", fill="open", every=1)
+        self.assertEqual((p.kind, p.props["symbol.kind"], p.props["kf"], p.props["skip"]), (202, 1, 1, 1))          # skip 1: no gap at the symbols
+        self.assertGreater(curve(plot="both").props["skip"], 2)                  # evenly spaced: about as many as in PhotonView
+        self.assertEqual(curve(plot="line").kind, 200)
+
+    def test_settings_of_one_file(self):
+        pp = self.pp
+        looks = [("#112233", "-", {"PL": {"plot": "scatter", "symbol": "^"}}), ("#445566", "-", {"tauc": {"plot": "both"}})]
+        app = self.send(pp.compare_figure(self.items[5:7], pp.Style(frame=True), self.views, "PL", looks))
+        self.assertEqual(sorted(p.kind for p in app.Pages[-1].Layers[0].DataPlots), [200, 201])
+
+    def test_symbols_on_a_log_axis_with_gaps(self):
+        pp = self.pp
+        views = {**self.views, "abs": pp.View(scale="log")}
+        fig = pp.part_figure(*self.items[0], pp.Style(marks={"abs": pp.Mark("both")}), views, "abs")
+        fig.savefig(io.BytesIO(), format="png", dpi=50)
+
+    def test_origin_is_opened_like_a_double_click(self):
+        """Started for another program, Origin before 2024b draws a line over every text"""
+        import subprocess
+        from unittest import mock
+        import uv_send
+        exe, windows = Path("Origin64.exe"), iter([0, 0, 7, 7, 7])
+        for version, count, starts in (((10, 1, 5, 132), 0, False), ((10, 1, 0, 178), 1, False), ((10, 1, 0, 178), 0, True)):
+            notes = []
+            with mock.patch.multiple(uv_send, program=lambda: exe, file_version=lambda p: version, running=lambda p: count, main_window=lambda p: next(windows)), \
+                    mock.patch.object(subprocess, "Popen") as popen, mock.patch("time.sleep"):
+                uv_send.start(notes.append)
+            self.assertEqual(popen.called, starts, version)
+        popen.assert_called_once_with(["explorer.exe", "Origin64.exe"])
+        self.assertEqual(notes, ["starting Origin 10.1.0.178", "Origin is ready"])
+
     def test_all_data_sheets(self):
         self.assertEqual([s["name"][9:] for s in self.sheets], ["Absorbance", "Tauc_direct", "Tauc_indirect", "PL", "Raman", "FTIR"])
         for s in self.sheets:
             self.assertEqual(s["columns"][0][4], "X")
             self.assertIn("Y", [c[4] for c in s["columns"]])
+
+
+class Window(unittest.TestCase):
+    def test_graph_properties(self):
+        import app as A
+        from PySide6.QtCore import QSettings
+        qt = A.QApplication.instance() or A.QApplication([])
+        with tempfile.TemporaryDirectory() as d:
+            store = QSettings(str(Path(d) / "s.ini"), QSettings.IniFormat)
+            w = A.Main(store)
+            w.show()
+            w.add_files(us.write(Path(d)), remember=False)
+
+            def tab(key, row):
+                w.files.selectRow(row)
+                w.tabs.setCurrentIndex([k for k, _ in A.TABS].index(key))
+                qt.processEvents()
+            g = w.graph
+            tab("tauc", 0)
+            w.open_graph()
+            g.put(plot="both", symbol="s")
+            self.assertEqual(w.marks["tauc"].symbol, "s")
+            g.curve.setCurrentIndex(2)                                          # one file alone
+            g.put(plot="line")
+            kinds = [m.get_marker() not in ("None", "", None) for m in w.visible_plot().fig.axes[0].get_lines() if m.get_gid() == "data"]
+            self.assertEqual(kinds, [True, False, True, True, True])
+            self.assertEqual(A.read_marks(store.value("marks")), w.marks)      # kept for the next start
+            for key, row in (("scan", 0), ("abs", 0), ("PL", 5), ("RAMAN", 7), ("FTIR", 9), ("all", 0)):
+                tab(key, row)
+                self.assertTrue(w.visible_plot().bar.graph.isEnabled())
+                for page in range(3):
+                    g.pages.setCurrentIndex(page)
+            tab("scan", 0)
+            g.present(2)
+            self.assertEqual(g.axes.which.count(), 3)
+            g.axes.which.setCurrentIndex(1)
+            g.axes.rows["direct_x"][0].setText("3")
+            g.axes.apply()
+            self.assertEqual(w.axis["direct_x"].lo, 3)
+            self.assertIn("(set)", g.pages.tabText(2))
+            g.axes.reset()
+            self.assertEqual(w.axis, {})
+            tab("tauc", 0)
+            g.curve.setCurrentIndex(0)
+            g.reset()
+            self.assertEqual((w.marks, w.entries[1].mark), ({}, {}))
+            w.close()
+
+    def test_broken_settings_are_left_out(self):
+        import app as A
+        self.assertEqual(A.read_marks('{"tauc": {"symbol": "?"}, "PL": {"size": 7}, "x": {}}'), {"PL": A.pp.Mark(size=7)})
+        self.assertEqual(A.read_marks("nonsense"), {})
 
 
 if __name__ == "__main__":
